@@ -1,0 +1,26 @@
+name: publish
+
+# Pubblica su PyPI quando viene creata una release su GitHub.
+# Usa il "trusted publishing" di PyPI: nessun token da salvare nei secrets,
+# ma va prima registrato il publisher su pypi.org (vedi README di rilascio).
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Costruisci sdist e wheel
+        run: |
+          pip install build
+          python -m build
+      - name: Pubblica su PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

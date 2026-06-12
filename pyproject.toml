@@ -32,3 +32,6 @@ tuttoinquadra = "tuttoinquadra.cli:main"
 
 [tool.setuptools]
 packages = ["tuttoinquadra"]
+
+[tool.setuptools.package-data]
+tuttoinquadra = ["modelli/*.json"]

@@ -21,7 +21,7 @@ def main(argv=None):
     p.add_argument("--regole", default="regole_classificazione.json",
                    help="file regole di classificazione")
     p.add_argument("--modello", default=None,
-                   help="file JSON del modello ISA (default: modelli/ek18u.json)")
+                   help="file JSON del modello ISA (default: EK18U architetti, incluso)")
     p.add_argument("--out", default="out", help="cartella degli output allegabili")
     p.add_argument("--rigenera", action="store_true",
                    help="ricrea le assegnazioni dalle regole, sovrascrivendo le correzioni manuali")
@@ -30,7 +30,7 @@ def main(argv=None):
     anno = args.anno
     fatture_csv = Path(args.fatture or "fatture_%s.csv" % anno)
     modello_path = Path(args.modello) if args.modello else (
-        Path(__file__).parent.parent / "modelli" / "ek18u.json")
+        Path(__file__).parent / "modelli" / "ek18u.json")
     assegnazioni_csv = Path("assegnazioni_%s.csv" % anno)
     prospetto_md = Path("QUADRO_C_%s.md" % anno)
     dettaglio_csv = Path("dettaglio_quadro_c_%s.csv" % anno)

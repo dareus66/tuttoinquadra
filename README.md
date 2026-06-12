@@ -86,12 +86,12 @@ e in `out/` la tabella TXT/PDF e i grafici.
 ## Altre professioni
 
 Il Quadro C cambia da modello a modello: i righi dell'EK18U (architetti) sono
-in `modelli/ek18u.json`. Per la tua professione crea un file analogo con i
-righi del tuo modello ISA (li trovi nelle istruzioni del modello sul sito
-dell'Agenzia delle Entrate) e passalo con `--modello`:
+in `tuttoinquadra/modelli/ek18u.json`. Per la tua professione crea un file
+analogo con i righi del tuo modello ISA (li trovi nelle istruzioni del modello
+sul sito dell'Agenzia delle Entrate) e passalo con `--modello`:
 
 ```bash
-python -m tuttoinquadra 2025 --modello modelli/tuo-modello.json --regole tue-regole.json
+python -m tuttoinquadra 2025 --modello tuo-modello.json --regole tue-regole.json
 ```
 
 Le pull request con i file di altri modelli ISA sono benvenute.

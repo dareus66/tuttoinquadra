@@ -12,6 +12,11 @@ Pensato per professionisti con partita IVA soggetti agli ISA (architetti,
 ingegneri, geometri, avvocati, ecc.): ognuno usa il file del proprio modello
 ISA e il proprio profilo di regole.
 
+> **Nota**: il pacchetto include pronto all'uso il solo modello **EK18U
+> (architetti)**, su cui girano anche i dati di esempio. Per le altre
+> professioni basta aggiungere il file JSON del proprio modello ISA — vedi
+> [Altre professioni](#altre-professioni).
+
 ## Cosa fa
 
 - **Parsing** del CSV fatture (separatore, colonne e formato data configurabili,

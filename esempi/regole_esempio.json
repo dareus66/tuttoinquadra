@@ -1,0 +1,99 @@
+{
+  "_commento": "Profilo di esempio per uno studio di architettura (modello EK18U). Copiare questo file, rinominarlo (es. regole_classificazione.json) e adattare prestazioni, commesse e override ai propri casi. I pattern sono confrontati in minuscolo e senza accenti con l'oggetto della fattura.",
+
+  "_commento_formato": "Adattare questa sezione all'export del proprio gestionale: nomi delle colonne, separatore, formato data.",
+  "formato_csv": {
+    "separatore": ";",
+    "formato_data": "%d/%m/%Y",
+    "colonne": {
+      "numero": "Numero Fattura",
+      "data": "Data",
+      "importo": "Importo (€)",
+      "oggetto": "Oggetto della Prestazione"
+    },
+    "scarta_se_contiene": ["non presente nel sistema"]
+  },
+
+  "prestazioni": [
+    { "id": "studio_fattibilita", "pattern": ["fattibilità tecnico-economica", "studio di fattibilità", "prefattibilità"] },
+    { "id": "progettazione", "pattern": ["progettazione", "progetto architettonico", "variante al progetto"] },
+    { "id": "direzione_lavori", "pattern": ["direzione lavori", "direzione dei lavori", "certificato di regolare esecuzione"] },
+    { "id": "contabilita", "pattern": ["contabilità", "misura e contabilità"] },
+    { "id": "sicurezza", "pattern": ["coordinamento della sicurezza", "coordinamento sicurezza"] },
+    { "id": "collaudo", "pattern": ["collaudo statico", "collaudo"] },
+    { "id": "perizia", "pattern": ["perizia"] },
+    { "id": "ctu", "pattern": ["c.t.u.", "consulenza tecnica d'ufficio"] },
+    { "id": "consulenza", "pattern": ["consulenza"] },
+    { "id": "accatastamento", "pattern": ["accatastamento"] }
+  ],
+
+  "_commento_mappa": "Risoluzione rigo: si cerca la chiave più specifica tra ambito:fascia:fase, ambito:fascia, ambito, *. Fasce importo opere (EK18U): f1 = fino a 51.646 euro, f2 = 51.646-258.228, f3 = oltre 258.228.",
+  "mappa_righi": {
+    "studio_fattibilita": { "*": "C01" },
+    "progettazione": {
+      "pubblica": "C02",
+      "privata:f1": "C04",
+      "privata:f2:preliminare": "C05",
+      "privata:f3:preliminare": "C06",
+      "privata:f2": "C07",
+      "privata:f3": "C08"
+    },
+    "direzione_lavori": { "pubblica": "C03", "privata:f1": "C11", "privata:f2": "C12", "privata:f3": "C13" },
+    "contabilita": { "*": "C14" },
+    "collaudo": { "*": "C15" },
+    "sicurezza": { "*": "C16" },
+    "perizia": { "*": "C18" },
+    "ctu": { "*": "C20" },
+    "consulenza": { "*": "C22" },
+    "accatastamento": { "*": "C25" }
+  },
+
+  "_commento_aree": "Area specialistica: di norma quella della commessa; queste prestazioni hanno un'area fissa indipendente dall'edificio.",
+  "aree_per_prestazione": { "sicurezza": "C36", "perizia": "C40", "ctu": "C40" },
+
+  "_commento_commesse": "Una commessa = un incarico: più fatture (acconti/saldi) sulla stessa commessa contano come un solo incarico. 'ambito' (pubblica/privata) e 'fascia' determinano il rigo; 'area' è l'area specialistica; 'flags' segnala i dubbi nel prospetto; 'prestazioni_forzate' scavalca il riconoscimento automatico.",
+  "commesse": [
+    {
+      "chiave": "via-roma-ristrutturazione",
+      "pattern": ["via roma n. 1"],
+      "descrizione": "Ristrutturazione unità abitativa, Esempiopoli via Roma 1",
+      "ambito": "privata", "fascia": "f1", "fase": "esecutiva", "area": "C26", "flags": []
+    },
+    {
+      "chiave": "ex-filanda",
+      "pattern": ["ex filanda"],
+      "descrizione": "Restauro ex filanda comunale (CIG: opera pubblica)",
+      "ambito": "pubblica", "fascia": null, "fase": null, "area": "C33", "flags": []
+    },
+    {
+      "chiave": "condominio-verdi",
+      "pattern": ["via verdi n. 10"],
+      "descrizione": "Perizia solaio condominio via Verdi 10",
+      "ambito": "privata", "fascia": null, "fase": null, "area": "C40", "flags": []
+    },
+    {
+      "chiave": "via-bianchi-collaudo",
+      "pattern": ["via bianchi n. 3"],
+      "descrizione": "Collaudo statico nuovo fabbricato via Bianchi 3",
+      "ambito": "privata", "fascia": null, "fase": null, "area": "C26", "flags": []
+    },
+    {
+      "chiave": "ctu-rg-123-2025",
+      "pattern": ["r.g. 123/2025"],
+      "descrizione": "CTU Tribunale di Esempiopoli, R.G. 123/2025",
+      "ambito": "privata", "fascia": null, "fase": null, "area": "C40", "flags": [],
+      "prestazioni_forzate": ["ctu"]
+    },
+    {
+      "chiave": "fienile-cascina",
+      "pattern": ["cascina esempio"],
+      "descrizione": "Studio di fattibilità recupero fienile, Cascina Esempio",
+      "ambito": "privata", "fascia": null, "fase": null, "area": "C29",
+      "flags": ["VERIFICARE_AREA"],
+      "prestazioni_forzate": ["studio_fattibilita"]
+    }
+  ],
+
+  "_commento_override": "Ripartizioni esplicite per singola fattura, quando il testo indica importi parziali. I pesi sono proporzioni (vengono normalizzati sull'importo della fattura).",
+  "override_quote": {}
+}

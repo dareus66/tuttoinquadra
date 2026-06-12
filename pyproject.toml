@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tuttoinquadra"
+version = "0.1.0"
+description = "Dalle fatture al Quadro C degli ISA: classificazione, quadratura e prospetti pronti da trascrivere"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "dareus66" }]
+requires-python = ">=3.9"
+keywords = ["isa", "quadro-c", "fatture", "fisco", "partita-iva"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Italian",
+    "Intended Audience :: End Users/Desktop",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+
+[project.optional-dependencies]
+pdf = ["fpdf2"]
+grafici = ["matplotlib"]
+dev = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/dareus66/tuttoinquadra"
+
+[project.scripts]
+tuttoinquadra = "tuttoinquadra.cli:main"
+
+[tool.setuptools]
+packages = ["tuttoinquadra"]

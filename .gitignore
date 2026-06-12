@@ -1,0 +1,30 @@
+# Dati reali: MAI nel repo (contengono dati personali dei clienti)
+fatture_*.csv
+assegnazioni_*.csv
+dettaglio_*.csv
+QUADRO_C_*.md
+regole_classificazione.json
+out/
+*.pdf
+
+# I dati di esempio anonimi invece sì
+!esempi/fatture_esempio.csv
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# IDE / sistema
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Claude Code (contesto personale)
+CLAUDE.md
+.claude/

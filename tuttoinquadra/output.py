@@ -17,26 +17,26 @@ def scrivi_assegnazioni(percorso, righe):
     with open(percorso, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(CAMPI)
-        for r in righe:
-            w.writerow([r["numero"], r["data"], r["commessa"], r["prestazione"],
-                        eur(r["quota"]), r["rigo"], r["area"], r["regola"],
-                        r["flag"], r["oggetto"]])
+        w.writerows([r["numero"], r["data"], r["commessa"], r["prestazione"],
+                     eur(r["quota"]), r["rigo"], r["area"], r["regola"],
+                     r["flag"], r["oggetto"]] for r in righe)
 
 
 def leggi_assegnazioni(percorso):
-    righe = []
     with open(percorso, encoding="utf-8-sig", newline="") as f:
-        for r in csv.DictReader(f, delimiter=";"):
-            righe.append(dict(numero=r["numero"], data=r["data"], commessa=r["commessa"],
-                              prestazione=r["prestazione"],
-                              quota=parse_importo(r["quota_eur"]) or 0,
-                              rigo=r["rigo"].strip(), area=r["area"].strip(),
-                              regola=r["regola"], flag=r["flag"], oggetto=r["oggetto"]))
-    return righe
+        return [dict(numero=r["numero"], data=r["data"], commessa=r["commessa"],
+                     prestazione=r["prestazione"], quota=parse_importo(r["quota_eur"]) or 0,
+                     rigo=r["rigo"].strip(), area=r["area"].strip(), regola=r["regola"],
+                     flag=r["flag"], oggetto=r["oggetto"])
+                for r in csv.DictReader(f, delimiter=";")]
 
 
 def _tronca(testo, n):
     return testo if len(testo) <= n else testo[:n - 1].rstrip() + "…"
+
+
+def _md(celle):
+    return "| " + " | ".join(str(c) for c in celle) + " |"
 
 
 def scrivi_prospetto(percorso, anno, righe, scarti, totale, n_fatture, modello,
@@ -60,11 +60,8 @@ def scrivi_prospetto(percorso, anno, righe, scarti, totale, n_fatture, modello,
     out.append("| Rigo | Descrizione | N. incarichi | % compensi | Compensi (euro) |")
     out.append("|------|-------------|-------------:|-----------:|----------------:|")
     for rigo, descr in modello["tipologie"].items():
-        if rigo in comp_tip:
-            out.append("| %s | %s | %d | %s | %s |" % (
-                rigo, descr, num_inc[rigo], pct(pct_tip[rigo]), eur(comp_tip[rigo])))
-        else:
-            out.append("| %s | %s |  |  |  |" % (rigo, descr))
+        out.append(_md((rigo, descr, num_inc[rigo], pct(pct_tip[rigo]), eur(comp_tip[rigo]))
+                       if rigo in comp_tip else (rigo, descr, "", "", "")))
     out.append("| | **Totale** | | **%s** | **%s** |" % (
         pct(sum(pct_tip.values())), eur(sum(comp_tip.values()))))
 
@@ -72,11 +69,8 @@ def scrivi_prospetto(percorso, anno, righe, scarti, totale, n_fatture, modello,
     out.append("| Rigo | Descrizione | % compensi | Compensi (euro) |")
     out.append("|------|-------------|-----------:|----------------:|")
     for rigo, descr in modello["aree"].items():
-        if rigo in comp_area:
-            out.append("| %s | %s | %s | %s |" % (
-                rigo, descr, pct(pct_area[rigo]), eur(comp_area[rigo])))
-        else:
-            out.append("| %s | %s |  |  |" % (rigo, descr))
+        out.append(_md((rigo, descr, pct(pct_area[rigo]), eur(comp_area[rigo]))
+                       if rigo in comp_area else (rigo, descr, "", "")))
     out.append("| | **Totale** | **%s** | **%s** |" % (
         pct(sum(pct_area.values())), eur(sum(comp_area.values()))))
 
@@ -91,8 +85,8 @@ def scrivi_prospetto(percorso, anno, righe, scarti, totale, n_fatture, modello,
         out.append("| Fattura | Prestazione | Quota (euro) | Rigo | Flag |")
         out.append("|---------|-------------|-------------:|------|------|")
         for r in da_verificare:
-            out.append("| %s | %s | %s | %s | %s |" % (
-                r["numero"], r["prestazione"], eur(r["quota"]), r["rigo"] or "—", r["flag"]))
+            out.append(_md((r["numero"], r["prestazione"], eur(r["quota"]),
+                            r["rigo"] or "—", r["flag"])))
         out.append("\nLe voci STIMA derivano da ripartizioni in parti uguali: correggere")
         out.append("`%s` se necessario e rieseguire." % nome_assegnazioni)
 
@@ -102,36 +96,23 @@ def scrivi_prospetto(percorso, anno, righe, scarti, totale, n_fatture, modello,
 def scrivi_txt(percorso, anno, righe, scarti, totale, n_fatture, modello):
     """Tabella in testo a larghezza fissa, allegabile a una mail."""
     comp_tip, num_inc, pct_tip, comp_area, pct_area = aggrega(righe)
-    L = 100
+    L, fmt = 100, "%-5s %-66s %5s %9s %12s"
     out = []
     out.append("QUADRO C - ISA %s (%s) - ANNO D'IMPOSTA %s"
                % (modello["codice"], modello["professione"].upper(), anno))
     out.append("Fatture valide: %d - Compensi totali: %s euro" % (n_fatture, eur(totale)))
     out.append("I righi non elencati restano in bianco (nessuna fattura %s)." % anno)
-    out.append("")
-    out.append("TIPOLOGIA DELL'ATTIVITA'")
-    out.append("-" * L)
-    out.append("%-5s %-66s %5s %9s %12s" % ("Rigo", "Descrizione", "N.", "%", "Euro"))
-    out.append("-" * L)
-    for rigo, descr in modello["tipologie"].items():
-        if rigo in comp_tip:
-            out.append("%-5s %-66s %5d %9s %12s" % (
-                rigo, _tronca(descr, 66), num_inc[rigo], pct(pct_tip[rigo]), eur(comp_tip[rigo])))
-    out.append("-" * L)
-    out.append("%-5s %-66s %5s %9s %12s" % (
-        "", "TOTALE", "", pct(sum(pct_tip.values())), eur(sum(comp_tip.values()))))
-    out.append("")
-    out.append("AREE SPECIALISTICHE")
-    out.append("-" * L)
-    out.append("%-5s %-66s %5s %9s %12s" % ("Rigo", "Descrizione", "", "%", "Euro"))
-    out.append("-" * L)
-    for rigo, descr in modello["aree"].items():
-        if rigo in comp_area:
-            out.append("%-5s %-66s %5s %9s %12s" % (
-                rigo, _tronca(descr, 66), "", pct(pct_area[rigo]), eur(comp_area[rigo])))
-    out.append("-" * L)
-    out.append("%-5s %-66s %5s %9s %12s" % (
-        "", "TOTALE", "", pct(sum(pct_area.values())), eur(sum(comp_area.values()))))
+    for titolo, col_n, mappa, comp, pcts, num in (
+            ("TIPOLOGIA DELL'ATTIVITA'", "N.", modello["tipologie"], comp_tip, pct_tip, num_inc),
+            ("AREE SPECIALISTICHE", "", modello["aree"], comp_area, pct_area, None)):
+        out += ["", titolo, "-" * L,
+                fmt % ("Rigo", "Descrizione", col_n, "%", "Euro"), "-" * L]
+        for rigo, descr in mappa.items():
+            if rigo in comp:
+                out.append(fmt % (rigo, _tronca(descr, 66), num[rigo] if num else "",
+                                  pct(pcts[rigo]), eur(comp[rigo])))
+        out.append("-" * L)
+        out.append(fmt % ("", "TOTALE", "", pct(sum(pcts.values())), eur(sum(comp.values()))))
     if scarti:
         out.append("")
         out.append("Fatture escluse: %s" % ", ".join(s["numero"] for s in scarti))
@@ -193,24 +174,20 @@ def scrivi_pdf(percorso, anno, righe, scarti, totale, n_fatture, modello):
     pdf.ln(9)
 
     pdf.set_fill_color(235, 225, 240)
-    pdf.set_font(font, "B", 10)
-    pdf.cell(0, 7, testo("Tipologia dell'attività"))
-    pdf.ln(8)
-    riga(("Rigo", "Descrizione", "N.", "%", "Euro"), bold=True, fill=True)
-    for rigo, descr in modello["tipologie"].items():
-        if rigo in comp_tip:
-            riga((rigo, _tronca(descr, 80), num_inc[rigo], pct(pct_tip[rigo]), eur(comp_tip[rigo])))
-    riga(("", "TOTALE", "", pct(sum(pct_tip.values())), eur(sum(comp_tip.values()))), bold=True)
-
-    pdf.ln(6)
-    pdf.set_font(font, "B", 10)
-    pdf.cell(0, 7, testo("Aree specialistiche"))
-    pdf.ln(8)
-    riga(("Rigo", "Descrizione", "", "%", "Euro"), bold=True, fill=True)
-    for rigo, descr in modello["aree"].items():
-        if rigo in comp_area:
-            riga((rigo, _tronca(descr, 80), "", pct(pct_area[rigo]), eur(comp_area[rigo])))
-    riga(("", "TOTALE", "", pct(sum(pct_area.values())), eur(sum(comp_area.values()))), bold=True)
+    for i, (titolo, col_n, mappa, comp, pcts, num) in enumerate((
+            ("Tipologia dell'attività", "N.", modello["tipologie"], comp_tip, pct_tip, num_inc),
+            ("Aree specialistiche", "", modello["aree"], comp_area, pct_area, None))):
+        if i:
+            pdf.ln(6)
+        pdf.set_font(font, "B", 10)
+        pdf.cell(0, 7, testo(titolo))
+        pdf.ln(8)
+        riga(("Rigo", "Descrizione", col_n, "%", "Euro"), bold=True, fill=True)
+        for rigo, descr in mappa.items():
+            if rigo in comp:
+                riga((rigo, _tronca(descr, 80), num[rigo] if num else "",
+                      pct(pcts[rigo]), eur(comp[rigo])))
+        riga(("", "TOTALE", "", pct(sum(pcts.values())), eur(sum(comp.values()))), bold=True)
 
     if scarti:
         pdf.ln(4)

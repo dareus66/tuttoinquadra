@@ -78,8 +78,8 @@ def main(argv=None):
           % (len(fatture), len(scarti), eur(totale)))
     print("Quote assegnate: %s euro (quadratura OK)." % eur(somma_quote))
     print("Prospetto: %s - Dettaglio audit: %s" % (prospetto_md, dettaglio_csv))
-    allegati = [txt.name]
-    allegati.append(pdf.name if pdf_ok else "(PDF saltato: pip install fpdf2)")
-    allegati.append(png.name if png_ok else "(grafici saltati: pip install matplotlib)")
+    allegati = [txt.name,
+                pdf.name if pdf_ok else "(PDF saltato: pip install fpdf2)",
+                png.name if png_ok else "(grafici saltati: pip install matplotlib)"]
     print("Allegati in %s%s: %s" % (out_dir, "\\" if "\\" in str(txt) else "/",
                                     ", ".join(allegati)))
